@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winter Market</title>
+  <style>
+    :root {
+      --bg-deep: #0e422b;
+      --bg-mid: #1d6946;
+      --header-green: #165739;
+      --header-green-light: #267d54;
+      --paper: #fffdf6;
+      --paper-soft: #f5ecda;
+      --cocoa: #492d22;
+      --gold: #f5cb6e;
+      --gold-warm: #dca73f;
+      --text: #183526;
+      --muted: #587264;
+      --ok: #227b50;
+      --err: #b84242;
+      --line: rgba(73, 45, 34, 0.16);
+      --card-3d: 0 7px 0 rgba(6, 26, 17, 0.24), 0 16px 30px rgba(4, 18, 12, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Georgia", "Trebuchet MS", "Segoe UI", serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 10%, #379c6b 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+      color: var(--paper);
+      min-height: 100vh;
+      padding: 18px 18px 76px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 4-Corner Pine Branch Overlay (Never blocks clicks or text) */
+    .pine-overlay-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .disney-pine-branch {
+      position: absolute;
+      width: 255px;
+      height: 185px;
+      filter: drop-shadow(0 8px 15px rgba(3, 18, 11, 0.46));
+      opacity: 0.95;
+    }
+
+    .pine-tl { top: -8px; left: -10px; }
+    .pine-tr { top: -8px; right: -10px; }
+    .pine-bl { bottom: -8px; left: -10px; }
+    .pine-br { bottom: -8px; right: -10px; }
+
+    @media (max-width: 820px) {
+      .disney-pine-branch {
+        width: 142px;
+        height: 104px;
+        opacity: 0.78;
+      }
+    }
+
+    /* Falling Small & Medium Background Snowflakes (No rotation/flipping) */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .flake-item {
+      position: absolute;
+      top: -60px;
+      animation: gentleSnowFall linear infinite;
+    }
+
+    .flake-item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.35));
+    }
+
+    @keyframes gentleSnowFall {
+      0% {
+        transform: translate3d(0, -50px, 0);
+      }
+      50% {
+        transform: translate3d(14px, 50vh, 0);
+      }
+      100% {
+        transform: translate3d(-8px, 108vh, 0);
+      }
+    }
+
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      animation: sparkleTwinkle ease-in-out infinite;
+    }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% {
+        opacity: 0.24;
+        transform: scale(0.84);
+      }
+      50% {
+        opacity: 0.98;
+        transform: scale(1.2);
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Green Top Header + Red Blinking Garland Bulb Overlay */
+    .topbar {
+      position: relative;
+      background: linear-gradient(165deg, var(--header-green-light) 0%, var(--header-green) 58%, #10422b 100%);
+      color: var(--paper);
+      border: 2px solid rgba(245, 203, 110, 0.72);
+      border-radius: 24px;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--card-3d);
+    }
+
+    .banner-red-bulb-overlay {
+      position: absolute;
+      top: -10px;
+      right: 34px;
+      pointer-events: none;
+      z-index: 6;
+      animation: redBulbPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes redBulbPulse {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.94);
+        filter: drop-shadow(0 0 3px rgba(255, 58, 58, 0.35));
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 13px rgba(255, 48, 48, 0.98));
+      }
+    }
+
+    .title-block h1 {
+      font-size: clamp(1.5rem, 2.9vw, 2.15rem);
+      color: #fff5d6;
+      letter-spacing: 0.5px;
+      text-shadow: 0 3px 6px rgba(4, 18, 11, 0.55);
+    }
+
+    .title-block p {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.92rem;
+      color: rgba(255, 253, 246, 0.92);
+      margin-top: 4px;
+    }
+
+    .controls {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn, select.team-count {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #ffffff 0%, var(--paper-soft) 100%);
+      color: var(--cocoa);
+      border: 1.5px solid rgba(73, 45, 34, 0.25);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(8, 28, 18, 0.42), 0 7px 14px rgba(0, 0, 0, 0.18);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn:hover, select.team-count:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(8, 28, 18, 0.42);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe8a8 0%, var(--gold-warm) 100%);
+      color: #362015;
+      border-color: rgba(168, 118, 28, 0.6);
+      box-shadow: 0 4px 0 rgba(120, 78, 12, 0.45), 0 8px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Bottom-Right Volume Control Button & Popover */
+    .corner-vol-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    .corner-vol-btn {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--paper-soft) 100%);
+      color: var(--cocoa);
+      border: 2px solid rgba(245, 203, 110, 0.9);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(7, 25, 16, 0.5), 0 12px 22px rgba(0, 0, 0, 0.32);
+      transition: transform 0.12s ease;
+    }
+
+    .corner-vol-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .corner-vol-btn:active {
+      transform: translateY(2px);
+    }
+
+    .vol-popover {
+      position: absolute;
+      right: 0;
+      bottom: 54px;
+      width: 270px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--paper) 100%);
+      color: var(--text);
+      border: 2px solid rgba(245, 203, 110, 0.9);
+      border-radius: 20px;
+      padding: 15px 16px;
+      box-shadow: 0 8px 0 rgba(7, 25, 16, 0.45), 0 18px 32px rgba(0, 0, 0, 0.38);
+      display: none;
+    }
+
+    .vol-popover.open {
+      display: block;
+    }
+
+    .vol-popover-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--cocoa);
+      margin-bottom: 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .vol-channel {
+      margin-bottom: 12px;
+    }
+
+    .vol-channel:last-child {
+      margin-bottom: 0;
+    }
+
+    .vol-channel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--cocoa);
+      margin-bottom: 5px;
+    }
+
+    .vol-toggle-mini {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      border: 1px solid var(--line);
+      background: #efe4cf;
+      color: var(--cocoa);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .vol-toggle-mini.on {
+      background: #d8efe1;
+      color: var(--ok);
+      border-color: rgba(34, 123, 80, 0.4);
+    }
+
+    .vol-toggle-mini.off {
+      background: #f5d8d8;
+      color: var(--err);
+      border-color: rgba(184, 66, 66, 0.4);
+    }
+
+    .vol-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vol-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #206344;
+      cursor: pointer;
+    }
+
+    .vol-pct {
+      min-width: 38px;
+      text-align: right;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* Brighter Start Screen with Centered Green Title Banner */
+    .lobby-card {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #fbf6ea 100%);
+      color: var(--text);
+      border-radius: 26px;
+      padding: 26px 26px 28px;
+      border: 2.5px solid rgba(255, 241, 194, 0.95);
+      box-shadow: var(--card-3d);
+    }
+
+    .lobby-hero-banner {
+      background: linear-gradient(150deg, #329968 0%, #1d6b47 55%, #144d33 100%);
+      border: 2px solid rgba(245, 203, 110, 0.85);
+      border-radius: 22px;
+      padding: 20px 22px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 0 rgba(12, 46, 30, 0.35), 0 12px 24px rgba(16, 66, 43, 0.22);
+    }
+
+    .lobby-hero-banner h2 {
+      font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+      color: #fff6d8;
+      letter-spacing: 0.6px;
+      text-shadow: 0 3px 6px rgba(5, 25, 16, 0.45);
+    }
+
+    .lobby-hero-banner p {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.94rem;
+      color: rgba(255, 253, 245, 0.94);
+      margin-top: 6px;
+    }
+
+    .lobby-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .lobby-top h3 {
+      font-size: 1.22rem;
+      color: var(--cocoa);
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .setup-team-box {
+      background: linear-gradient(180deg, #ffffff 0%, var(--paper-soft) 100%);
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: 0 5px 0 rgba(73, 45, 34, 0.12), 0 10px 20px rgba(73, 45, 34, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .setup-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .team-avatar-3d {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #ffffff 0%, #eee2ca 100%);
+      border: 1.5px solid rgba(73, 45, 34, 0.2);
+      box-shadow: 0 4px 0 rgba(73, 45, 34, 0.15), 0 7px 14px rgba(73, 45, 34, 0.16), inset 0 2px 3px rgba(255, 255, 255, 0.95);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .setup-label {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    .setup-select, .setup-input {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      width: 100%;
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(73, 45, 34, 0.24);
+      background: #ffffff;
+      color: var(--cocoa);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .setup-warning {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--err);
+      min-height: 16px;
+    }
+
+    .lobby-cta-pair {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 4px;
+    }
+
+    .lets-go-btn {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #ffe9a8 0%, var(--gold-warm) 100%);
+      color: #351f14;
+      border: 2px solid rgba(154, 106, 22, 0.65);
+      border-radius: 999px;
+      padding: 13px 34px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(122, 79, 13, 0.45), 0 14px 26px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .lets-go-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .lets-go-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(122, 79, 13, 0.45);
+    }
+
+    .lobby-howto-cta {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #2b8a5c 0%, #1a6140 100%);
+      color: #fff7dc;
+      border: 2px solid rgba(245, 203, 110, 0.72);
+      border-radius: 999px;
+      padding: 13px 30px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(12, 46, 30, 0.45), 0 14px 26px rgba(0, 0, 0, 0.2);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .lobby-howto-cta:hover {
+      transform: translateY(-2px);
+    }
+
+    .lobby-howto-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(12, 46, 30, 0.45);
+    }
+
+    /* Active Game Screen */
+    .game-screen {
+      display: none;
+    }
+
+    .game-screen.active {
+      display: block;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 315px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 14px;
+    }
+
+    .team-card {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--card-3d);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .team-card.active-turn {
+      border-color: var(--gold-warm);
+      background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+      transform: translateY(-2px);
+    }
+
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .team-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .team-title-static {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--cocoa);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .turn-pill {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #256e4b 0%, var(--bg-mid) 100%);
+      color: var(--gold);
+      white-space: nowrap;
+      box-shadow: 0 2px 0 rgba(10, 35, 22, 0.35);
+    }
+
+    .coin-row {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 11px;
+      box-shadow: inset 0 2px 4px rgba(73, 45, 34, 0.06);
+    }
+
+    .coin-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+
+    .coin-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #27734e 0%, var(--bg-mid) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(10, 36, 23, 0.35);
+    }
+
+    .mini-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(10, 36, 23, 0.35);
+    }
+
+    .mini-btn.minus {
+      background: linear-gradient(180deg, #ca5353 0%, #9b3535 100%);
+      box-shadow: 0 3px 0 rgba(92, 24, 24, 0.35);
+    }
+
+    .basket-title {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.5px;
+    }
+
+    .basket-list {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .basket-item {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #f6efe2 100%);
+      color: var(--cocoa);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 0 rgba(73, 45, 34, 0.1);
+    }
+
+    .basket-item.collected {
+      background: linear-gradient(180deg, #effaf3 0%, #d8efe1 100%);
+      border-color: rgba(34, 123, 80, 0.45);
+      color: var(--ok);
+    }
+
+    /* Stage Card */
+    .stage-card {
+      position: relative;
+      margin-top: 16px;
+      background: linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
+      color: var(--text);
+      border-radius: 24px;
+      padding: 22px 22px 20px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--card-3d);
+    }
+
+    .stage-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .active-banner {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .stall-buttons {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .stall-btn {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      border: none;
+      border-radius: 15px;
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .stall-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .stall-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .stall-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .stall-safe {
+      background: linear-gradient(180deg, #27734e 0%, var(--bg-mid) 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 rgba(10, 36, 23, 0.4), 0 9px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .stall-bold {
+      background: linear-gradient(180deg, #fae09b 0%, var(--gold-warm) 100%);
+      color: #362015;
+      box-shadow: 0 5px 0 rgba(145, 98, 18, 0.38), 0 9px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .stall-skip {
+      background: linear-gradient(180deg, #d76363 0%, #9e3636 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 rgba(92, 24, 24, 0.42), 0 9px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .stall-sub {
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .question-box {
+      background: #fffdf9;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: inset 0 2px 6px rgba(73, 45, 34, 0.05), 0 5px 14px rgba(73, 45, 34, 0.08);
+    }
+
+    .q-meta {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-badge {
+      background: linear-gradient(180deg, #5e3b2d 0%, var(--cocoa) 100%);
+      color: var(--paper);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(36, 20, 14, 0.35);
+    }
+
+    .q-mode-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(232, 190, 102, 0.34);
+      color: var(--cocoa);
+    }
+
+    .q-prompt {
+      font-size: clamp(1.12rem, 2.2vw, 1.38rem);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.42;
+    }
+
+    .bold-reminder {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: #fdf2d6;
+      border-left: 4px solid var(--gold-warm);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--cocoa);
+      margin-bottom: 14px;
+    }
+
+    .options-grid {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    @media (max-width: 620px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .opt-btn {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #ffffff 0%, var(--paper) 100%);
+      border: 1.5px solid rgba(73, 45, 34, 0.25);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 15px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(73, 45, 34, 0.14), 0 6px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #f6ede0;
+      border-color: var(--cocoa);
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .opt-btn.correct {
+      background: linear-gradient(180deg, #2b9462 0%, var(--ok) 100%);
+      border-color: var(--ok);
+      color: #ffffff;
+      box-shadow: 0 4px 0 rgba(16, 68, 43, 0.45);
+    }
+
+    .opt-btn.wrong {
+      background: linear-gradient(180deg, #cf5353 0%, var(--err) 100%);
+      border-color: var(--err);
+      color: #ffffff;
+      box-shadow: 0 4px 0 rgba(112, 30, 30, 0.45);
+    }
+
+    .feedback-area {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.45;
+      min-height: 48px;
+    }
+
+    .post-actions {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .steal-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Sidebar & Bulb Placed Next to Hint */
+    .sidebar {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 18px 17px 17px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--card-3d);
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .sidebar h2 {
+      font-size: 1.08rem;
+      color: var(--cocoa);
+    }
+
+    .hint-bulb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fdf4e1;
+      border: 1px solid rgba(207, 157, 62, 0.38);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+
+    .hint-bulb-icon {
+      animation: warmHintBulb 3.4s ease-in-out infinite;
+    }
+
+    @keyframes warmHintBulb {
+      0%, 100% {
+        opacity: 0.5;
+        filter: drop-shadow(0 0 2px rgba(255, 210, 74, 0.3));
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 8px rgba(255, 210, 74, 0.95));
+      }
+    }
+
+    .sidebar p {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .phrase-card {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #ffffff 0%, #fbf5e8 100%);
+      border: 1px solid rgba(73, 45, 34, 0.18);
+      border-left: 3.5px solid var(--gold-warm);
+      border-radius: 13px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--cocoa);
+      box-shadow: 0 3px 0 rgba(73, 45, 34, 0.08);
+    }
+
+    .phrase-card span {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .pool-info {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--cocoa);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Modal & Winner Screen */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 22, 14, 0.68);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
+      color: var(--text);
+      width: 100%;
+      max-width: 620px;
+      border-radius: 26px;
+      padding: 26px 26px 24px;
+      border: 2.5px solid rgba(235, 194, 107, 0.78);
+      box-shadow: var(--card-3d);
+      max-height: 90vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-top h3 {
+      font-size: 1.35rem;
+      color: var(--cocoa);
+    }
+
+    .close-btn {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: var(--cocoa);
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .howto-grid {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 11px;
+    }
+
+    .howto-tile {
+      background: linear-gradient(180deg, #ffffff 0%, var(--paper-soft) 100%);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 13px 14px;
+      box-shadow: 0 4px 0 rgba(73, 45, 34, 0.12);
+    }
+
+    .howto-badge {
+      display: inline-block;
+      background: var(--header-green);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .howto-tile h4 {
+      font-size: 0.98rem;
+      color: var(--cocoa);
+      margin-bottom: 4px;
+    }
+
+    .howto-tile p {
+      font-size: 0.85rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .winner-box {
+      position: relative;
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .sparkler-burst-layer {
+      position: absolute;
+      inset: -12px;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 2;
+    }
+
+    .firework-spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: sparklerPop 1.45s ease-out forwards;
+    }
+
+    @keyframes sparklerPop {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.35);
+      }
+      65% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx, 0px), var(--dy, -60px)) scale(1.25);
+      }
+    }
+
+    .winner-emblem {
+      position: relative;
+      z-index: 3;
+      width: 118px;
+      height: 118px;
+      margin: 0 auto 12px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, #ffffff 0%, #efe1c4 100%);
+      border: 3px solid var(--gold-warm);
+      box-shadow: 0 7px 0 rgba(158, 110, 22, 0.35), 0 0 24px rgba(255, 212, 85, 0.78), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: winnerLogoGlow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes winnerLogoGlow {
+      0%, 100% {
+        transform: scale(0.97);
+        box-shadow: 0 7px 0 rgba(158, 110, 22, 0.35), 0 0 14px rgba(255, 212, 85, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 7px 0 rgba(158, 110, 22, 0.35), 0 0 34px rgba(255, 216, 92, 0.96), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+      }
+    }
+
+    .winner-tag {
+      position: relative;
+      z-index: 3;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: inline-block;
+      background: linear-gradient(180deg, #fae09b 0%, var(--gold-warm) 100%);
+      color: #362015;
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      padding: 5px 18px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      box-shadow: 0 3px 0 rgba(145, 98, 18, 0.35);
+    }
+
+    .winner-name {
+      position: relative;
+      z-index: 3;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--cocoa);
+      margin-bottom: 10px;
+    }
+
+    .winner-message-card {
+      position: relative;
+      z-index: 3;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ok);
+      background: #edf7f1;
+      border: 1.5px solid rgba(34, 123, 80, 0.32);
+      border-radius: 16px;
+      padding: 13px 16px;
+      margin: 0 auto 16px;
+      max-width: 500px;
+      line-height: 1.55;
+      box-shadow: 0 3px 0 rgba(34, 123, 80, 0.16);
+    }
+
+    .winner-basket-heading {
+      position: relative;
+      z-index: 3;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--cocoa);
+      margin-bottom: 10px;
+    }
+
+    .winner-basket-3d {
+      position: relative;
+      z-index: 3;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .winner-item-3d {
+      background: linear-gradient(180deg, #ffffff 0%, #f7efe0 100%);
+      border: 1.5px solid rgba(73, 45, 34, 0.18);
+      border-radius: 18px;
+      padding: 10px 13px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 98px;
+      box-shadow: 0 4px 0 rgba(73, 45, 34, 0.14), 0 8px 16px rgba(73, 45, 34, 0.12);
+    }
+
+    .winner-item-3d span {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+
+    .winner-empty-note {
+      position: relative;
+      z-index: 3;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .winner-actions {
+      position: relative;
+      z-index: 3;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- 4-Corner Pine Branch Overlay (Upright ornaments on bottom branches + messy multi-angle layered needles) -->
+  <div class="pine-overlay-layer" aria-hidden="true">
+    <!-- Top-Left Branch -->
+    <svg class="disney-pine-branch pine-tl" viewBox="0 0 265 190">
+      <defs>
+        <linearGradient id="dspPineA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#48b377"/><stop offset="55%" stop-color="#1f7046"/><stop offset="100%" stop-color="#0e3d24"/>
+        </linearGradient>
+        <linearGradient id="dspPineB" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#58c789"/><stop offset="60%" stop-color="#258051"/><stop offset="100%" stop-color="#11472c"/>
+        </linearGradient>
+        <radialGradient id="dspBerry" cx="32%" cy="28%" r="70%">
+          <stop offset="0%" stop-color="#ff998a"/><stop offset="58%" stop-color="#db2525"/><stop offset="100%" stop-color="#7a0d0d"/>
+        </radialGradient>
+        <radialGradient id="dspGoldBall" cx="32%" cy="28%" r="70%">
+          <stop offset="0%" stop-color="#fff4b8"/><stop offset="60%" stop-color="#e3ad36"/><stop offset="100%" stop-color="#96620c"/>
+        </radialGradient>
+        <radialGradient id="dspRedBall" cx="32%" cy="28%" r="70%">
+          <stop offset="0%" stop-color="#ff8f8f"/><stop offset="60%" stop-color="#c92424"/><stop offset="100%" stop-color="#6e0b0b"/>
+        </radialGradient>
+        <linearGradient id="dspCone" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#b57745"/><stop offset="65%" stop-color="#704220"/><stop offset="100%" stop-color="#42230d"/>
+        </linearGradient>
+      </defs>
+      <path d="M8 10 Q102 24 202 88" fill="none" stroke="#3b2514" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M12 8 Q26 84 94 150" fill="none" stroke="#3b2514" stroke-width="5" stroke-linecap="round"/>
+      <path d="M46 22 Q88 70 138 110" fill="none" stroke="#3b2514" stroke-width="3.6" stroke-linecap="round"/>
+      <!-- Messy, layered multi-angle needles sticking out in all directions -->
+      <g fill="url(#dspPineA)">
+        <ellipse cx="34" cy="12" rx="21" ry="6.2" transform="rotate(-14 34 12)"/>
+        <ellipse cx="44" cy="24" rx="20" ry="5.8" transform="rotate(34 44 24)"/>
+        <ellipse cx="62" cy="18" rx="23" ry="6.6" transform="rotate(4 62 18)"/>
+        <ellipse cx="70" cy="34" rx="22" ry="6.2" transform="rotate(46 70 34)"/>
+        <ellipse cx="90" cy="26" rx="25" ry="7" transform="rotate(14 90 26)"/>
+        <ellipse cx="98" cy="46" rx="23" ry="6.4" transform="rotate(52 98 46)"/>
+        <ellipse cx="118" cy="38" rx="25" ry="6.8" transform="rotate(22 118 38)"/>
+        <ellipse cx="128" cy="60" rx="22" ry="6" transform="rotate(58 128 60)"/>
+        <ellipse cx="148" cy="54" rx="23" ry="6.5" transform="rotate(28 148 54)"/>
+        <ellipse cx="174" cy="70" rx="21" ry="6.2" transform="rotate(38 174 70)"/>
+        <ellipse cx="196" cy="84" rx="16" ry="5.5" transform="rotate(44 196 84)"/>
+      </g>
+      <g fill="url(#dspPineB)">
+        <ellipse cx="12" cy="36" rx="20" ry="6" transform="rotate(102 12 36)"/>
+        <ellipse cx="26" cy="44" rx="21" ry="6.2" transform="rotate(56 26 44)"/>
+        <ellipse cx="18" cy="66" rx="23" ry="6.8" transform="rotate(94 18 66)"/>
+        <ellipse cx="36" cy="72" rx="22" ry="6.4" transform="rotate(44 36 72)"/>
+        <ellipse cx="28" cy="94" rx="24" ry="7" transform="rotate(82 28 94)"/>
+        <ellipse cx="48" cy="98" rx="22" ry="6.2" transform="rotate(32 48 98)"/>
+        <ellipse cx="46" cy="118" rx="23" ry="6.8" transform="rotate(66 46 118)"/>
+        <ellipse cx="68" cy="136" rx="20" ry="6.4" transform="rotate(48 68 136)"/>
+        <ellipse cx="90" cy="150" rx="16" ry="5.4" transform="rotate(38 90 150)"/>
+        <ellipse cx="86" cy="64" rx="19" ry="5.6" transform="rotate(24 86 64)"/>
+        <ellipse cx="104" cy="84" rx="19" ry="5.6" transform="rotate(64 104 84)"/>
+        <ellipse cx="118" cy="94" rx="18" ry="5.4" transform="rotate(28 118 94)"/>
+      </g>
+      <g transform="translate(98, 60) rotate(26)">
+        <ellipse cx="0" cy="0" rx="10.5" ry="15.5" fill="url(#dspCone)"/>
+        <path d="M-7.5 -6 Q0 -2 7.5 -6 M-8.5 1 Q0 5 8.5 1 M-7.5 8 Q0 12 7.5 8" fill="none" stroke="#47260f" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(58, 88) rotate(48)">
+        <ellipse cx="0" cy="0" rx="8.5" ry="12.5" fill="url(#dspCone)"/>
+        <path d="M-6 -4 Q0 -1 6 -4 M-6.5 2 Q0 5 6.5 2" fill="none" stroke="#47260f" stroke-width="1.4"/>
+      </g>
+      <rect x="128" y="66" width="5" height="4" rx="1" fill="#d6b25e"/>
+      <circle cx="130.5" cy="78" r="8.5" fill="url(#dspRedBall)"/>
+      <circle cx="127.5" cy="75" r="2.2" fill="#ffd6d6" opacity="0.85"/>
+      <rect x="66" y="116" width="4.5" height="3.5" rx="1" fill="#d6b25e"/>
+      <circle cx="68.2" cy="126" r="7.5" fill="url(#dspGoldBall)"/>
+      <circle cx="65.8" cy="123.5" r="1.9" fill="#ffffff" opacity="0.85"/>
+      <circle cx="48" cy="36" r="6.2" fill="url(#dspBerry)"/>
+      <circle cx="59" cy="41" r="5.6" fill="url(#dspBerry)"/>
+      <circle cx="52" cy="47" r="5.2" fill="url(#dspBerry)"/>
+      <circle cx="32" cy="96" r="5.8" fill="url(#dspBerry)"/>
+      <circle cx="42" cy="102" r="5.2" fill="url(#dspBerry)"/>
+    </svg>
+
+    <!-- Top-Right Branch -->
+    <svg class="disney-pine-branch pine-tr" viewBox="0 0 265 190" style="transform: scaleX(-1);">
+      <path d="M8 10 Q102 24 202 88" fill="none" stroke="#3b2514" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M12 8 Q26 84 94 150" fill="none" stroke="#3b2514" stroke-width="5" stroke-linecap="round"/>
+      <path d="M46 22 Q88 70 138 110" fill="none" stroke="#3b2514" stroke-width="3.6" stroke-linecap="round"/>
+      <g fill="url(#dspPineA)">
+        <ellipse cx="34" cy="12" rx="21" ry="6.2" transform="rotate(-14 34 12)"/>
+        <ellipse cx="44" cy="24" rx="20" ry="5.8" transform="rotate(34 44 24)"/>
+        <ellipse cx="62" cy="18" rx="23" ry="6.6" transform="rotate(4 62 18)"/>
+        <ellipse cx="70" cy="34" rx="22" ry="6.2" transform="rotate(46 70 34)"/>
+        <ellipse cx="90" cy="26" rx="25" ry="7" transform="rotate(14 90 26)"/>
+        <ellipse cx="98" cy="46" rx="23" ry="6.4" transform="rotate(52 98 46)"/>
+        <ellipse cx="118" cy="38" rx="25" ry="6.8" transform="rotate(22 118 38)"/>
+        <ellipse cx="128" cy="60" rx="22" ry="6" transform="rotate(58 128 60)"/>
+        <ellipse cx="148" cy="54" rx="23" ry="6.5" transform="rotate(28 148 54)"/>
+        <ellipse cx="174" cy="70" rx="21" ry="6.2" transform="rotate(38 174 70)"/>
+        <ellipse cx="196" cy="84" rx="16" ry="5.5" transform="rotate(44 196 84)"/>
+      </g>
+      <g fill="url(#dspPineB)">
+        <ellipse cx="12" cy="36" rx="20" ry="6" transform="rotate(102 12 36)"/>
+        <ellipse cx="26" cy="44" rx="21" ry="6.2" transform="rotate(56 26 44)"/>
+        <ellipse cx="18" cy="66" rx="23" ry="6.8" transform="rotate(94 18 66)"/>
+        <ellipse cx="36" cy="72" rx="22" ry="6.4" transform="rotate(44 36 72)"/>
+        <ellipse cx="28" cy="94" rx="24" ry="7" transform="rotate(82 28 94)"/>
+        <ellipse cx="48" cy="98" rx="22" ry="6.2" transform="rotate(32 48 98)"/>
+        <ellipse cx="46" cy="118" rx="23" ry="6.8" transform="rotate(66 46 118)"/>
+        <ellipse cx="68" cy="136" rx="20" ry="6.4" transform="rotate(48 68 136)"/>
+        <ellipse cx="90" cy="150" rx="16" ry="5.4" transform="rotate(38 90 150)"/>
+        <ellipse cx="86" cy="64" rx="19" ry="5.6" transform="rotate(24 86 64)"/>
+        <ellipse cx="104" cy="84" rx="19" ry="5.6" transform="rotate(64 104 84)"/>
+        <ellipse cx="118" cy="94" rx="18" ry="5.4" transform="rotate(28 118 94)"/>
+      </g>
+      <g transform="translate(98, 60) rotate(26)">
+        <ellipse cx="0" cy="0" rx="10.5" ry="15.5" fill="url(#dspCone)"/>
+        <path d="M-7.5 -6 Q0 -2 7.5 -6 M-8.5 1 Q0 5 8.5 1 M-7.5 8 Q0 12 7.5 8" fill="none" stroke="#47260f" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(58, 88) rotate(48)">
+        <ellipse cx="0" cy="0" rx="8.5" ry="12.5" fill="url(#dspCone)"/>
+        <path d="M-6 -4 Q0 -1 6 -4 M-6.5 2 Q0 5 6.5 2" fill="none" stroke="#47260f" stroke-width="1.4"/>
+      </g>
+      <rect x="128" y="66" width="5" height="4" rx="1" fill="#d6b25e"/>
+      <circle cx="130.5" cy="78" r="8.5" fill="url(#dspRedBall)"/>
+      <circle cx="127.5" cy="75" r="2.2" fill="#ffd6d6" opacity="0.85"/>
+      <rect x="66" y="116" width="4.5" height="3.5" rx="1" fill="#d6b25e"/>
+      <circle cx="68.2" cy="126" r="7.5" fill="url(#dspGoldBall)"/>
+      <circle cx="65.8" cy="123.5" r="1.9" fill="#ffffff" opacity="0.85"/>
+      <circle cx="48" cy="36" r="6.2" fill="url(#dspBerry)"/>
+      <circle cx="59" cy="41" r="5.6" fill="url(#dspBerry)"/>
+      <circle cx="52" cy="47" r="5.2" fill="url(#dspBerry)"/>
+      <circle cx="32" cy="96" r="5.8" fill="url(#dspBerry)"/>
+      <circle cx="42" cy="102" r="5.2" fill="url(#dspBerry)"/>
+    </svg>
+
+    <!-- Bottom-Left Branch (Ornaments hang upright below their caps, never upside-down) -->
+    <svg class="disney-pine-branch pine-bl" viewBox="0 0 265 190" style="transform: scaleY(-1);">
+      <path d="M8 10 Q102 24 202 88" fill="none" stroke="#3b2514" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M12 8 Q26 84 94 150" fill="none" stroke="#3b2514" stroke-width="5" stroke-linecap="round"/>
+      <path d="M46 22 Q88 70 138 110" fill="none" stroke="#3b2514" stroke-width="3.6" stroke-linecap="round"/>
+      <g fill="url(#dspPineA)">
+        <ellipse cx="34" cy="12" rx="21" ry="6.2" transform="rotate(-14 34 12)"/>
+        <ellipse cx="44" cy="24" rx="20" ry="5.8" transform="rotate(34 44 24)"/>
+        <ellipse cx="62" cy="18" rx="23" ry="6.6" transform="rotate(4 62 18)"/>
+        <ellipse cx="70" cy="34" rx="22" ry="6.2" transform="rotate(46 70 34)"/>
+        <ellipse cx="90" cy="26" rx="25" ry="7" transform="rotate(14 90 26)"/>
+        <ellipse cx="98" cy="46" rx="23" ry="6.4" transform="rotate(52 98 46)"/>
+        <ellipse cx="118" cy="38" rx="25" ry="6.8" transform="rotate(22 118 38)"/>
+        <ellipse cx="128" cy="60" rx="22" ry="6" transform="rotate(58 128 60)"/>
+        <ellipse cx="148" cy="54" rx="23" ry="6.5" transform="rotate(28 148 54)"/>
+        <ellipse cx="174" cy="70" rx="21" ry="6.2" transform="rotate(38 174 70)"/>
+        <ellipse cx="196" cy="84" rx="16" ry="5.5" transform="rotate(44 196 84)"/>
+      </g>
+      <g fill="url(#dspPineB)">
+        <ellipse cx="12" cy="36" rx="20" ry="6" transform="rotate(102 12 36)"/>
+        <ellipse cx="26" cy="44" rx="21" ry="6.2" transform="rotate(56 26 44)"/>
+        <ellipse cx="18" cy="66" rx="23" ry="6.8" transform="rotate(94 18 66)"/>
+        <ellipse cx="36" cy="72" rx="22" ry="6.4" transform="rotate(44 36 72)"/>
+        <ellipse cx="28" cy="94" rx="24" ry="7" transform="rotate(82 28 94)"/>
+        <ellipse cx="48" cy="98" rx="22" ry="6.2" transform="rotate(32 48 98)"/>
+        <ellipse cx="46" cy="118" rx="23" ry="6.8" transform="rotate(66 46 118)"/>
+        <ellipse cx="68" cy="136" rx="20" ry="6.4" transform="rotate(48 68 136)"/>
+        <ellipse cx="90" cy="150" rx="16" ry="5.4" transform="rotate(38 90 150)"/>
+        <ellipse cx="86" cy="64" rx="19" ry="5.6" transform="rotate(24 86 64)"/>
+        <ellipse cx="104" cy="84" rx="19" ry="5.6" transform="rotate(64 104 84)"/>
+        <ellipse cx="118" cy="94" rx="18" ry="5.4" transform="rotate(28 118 94)"/>
+      </g>
+      <g transform="translate(98, 60) rotate(26)">
+        <ellipse cx="0" cy="0" rx="10.5" ry="15.5" fill="url(#dspCone)"/>
+        <path d="M-7.5 -6 Q0 -2 7.5 -6 M-8.5 1 Q0 5 8.5 1 M-7.5 8 Q0 12 7.5 8" fill="none" stroke="#47260f" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(58, 88) rotate(48)">
+        <ellipse cx="0" cy="0" rx="8.5" ry="12.5" fill="url(#dspCone)"/>
+        <path d="M-6 -4 Q0 -1 6 -4 M-6.5 2 Q0 5 6.5 2" fill="none" stroke="#47260f" stroke-width="1.4"/>
+      </g>
+      <!-- Upright ornament (cap on top, ball below) -->
+      <g transform="translate(130.5, 78) scale(1, -1)">
+        <rect x="-2.5" y="-12" width="5" height="4" rx="1" fill="#d6b25e"/>
+        <circle cx="0" cy="0" r="8.5" fill="url(#dspRedBall)"/>
+        <circle cx="-3" cy="-3" r="2.2" fill="#ffd6d6" opacity="0.85"/>
+      </g>
+      <!-- Upright ornament (cap on top, ball below) -->
+      <g transform="translate(68.2, 126) scale(1, -1)">
+        <rect x="-2.25" y="-10" width="4.5" height="3.5" rx="1" fill="#d6b25e"/>
+        <circle cx="0" cy="0" r="7.5" fill="url(#dspGoldBall)"/>
+        <circle cx="-2.4" cy="-2.5" r="1.9" fill="#ffffff" opacity="0.85"/>
+      </g>
+      <circle cx="48" cy="36" r="6.2" fill="url(#dspBerry)"/>
+      <circle cx="59" cy="41" r="5.6" fill="url(#dspBerry)"/>
+      <circle cx="52" cy="47" r="5.2" fill="url(#dspBerry)"/>
+      <circle cx="32" cy="96" r="5.8" fill="url(#dspBerry)"/>
+      <circle cx="42" cy="102" r="5.2" fill="url(#dspBerry)"/>
+    </svg>
+
+    <!-- Bottom-Right Branch (Ornaments hang upright below their caps, never upside-down) -->
+    <svg class="disney-pine-branch pine-br" viewBox="0 0 265 190" style="transform: scale(-1, -1);">
+      <path d="M8 10 Q102 24 202 88" fill="none" stroke="#3b2514" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M12 8 Q26 84 94 150" fill="none" stroke="#3b2514" stroke-width="5" stroke-linecap="round"/>
+      <path d="M46 22 Q88 70 138 110" fill="none" stroke="#3b2514" stroke-width="3.6" stroke-linecap="round"/>
+      <g fill="url(#dspPineA)">
+        <ellipse cx="34" cy="12" rx="21" ry="6.2" transform="rotate(-14 34 12)"/>
+        <ellipse cx="44" cy="24" rx="20" ry="5.8" transform="rotate(34 44 24)"/>
+        <ellipse cx="62" cy="18" rx="23" ry="6.6" transform="rotate(4 62 18)"/>
+        <ellipse cx="70" cy="34" rx="22" ry="6.2" transform="rotate(46 70 34)"/>
+        <ellipse cx="90" cy="26" rx="25" ry="7" transform="rotate(14 90 26)"/>
+        <ellipse cx="98" cy="46" rx="23" ry="6.4" transform="rotate(52 98 46)"/>
+        <ellipse cx="118" cy="38" rx="25" ry="6.8" transform="rotate(22 118 38)"/>
+        <ellipse cx="128" cy="60" rx="22" ry="6" transform="rotate(58 128 60)"/>
+        <ellipse cx="148" cy="54" rx="23" ry="6.5" transform="rotate(28 148 54)"/>
+        <ellipse cx="174" cy="70" rx="21" ry="6.2" transform="rotate(38 174 70)"/>
+        <ellipse cx="196" cy="84" rx="16" ry="5.5" transform="rotate(44 196 84)"/>
+      </g>
+      <g fill="url(#dspPineB)">
+        <ellipse cx="12" cy="36" rx="20" ry="6" transform="rotate(102 12 36)"/>
+        <ellipse cx="26" cy="44" rx="21" ry="6.2" transform="rotate(56 26 44)"/>
+        <ellipse cx="18" cy="66" rx="23" ry="6.8" transform="rotate(94 18 66)"/>
+        <ellipse cx="36" cy="72" rx="22" ry="6.4" transform="rotate(44 36 72)"/>
+        <ellipse cx="28" cy="94" rx="24" ry="7" transform="rotate(82 28 94)"/>
+        <ellipse cx="48" cy="98" rx="22" ry="6.2" transform="rotate(32 48 98)"/>
+        <ellipse cx="46" cy="118" rx="23" ry="6.8" transform="rotate(66 46 118)"/>
+        <ellipse cx="68" cy="136" rx="20" ry="6.4" transform="rotate(48 68 136)"/>
+        <ellipse cx="90" cy="150" rx="16" ry="5.4" transform="rotate(38 90 150)"/>
+        <ellipse cx="86" cy="64" rx="19" ry="5.6" transform="rotate(24 86 64)"/>
+        <ellipse cx="104" cy="84" rx="19" ry="5.6" transform="rotate(64 104 84)"/>
+        <ellipse cx="118" cy="94" rx="18" ry="5.4" transform="rotate(28 118 94)"/>
+      </g>
+      <g transform="translate(98, 60) rotate(26)">
+        <ellipse cx="0" cy="0" rx="10.5" ry="15.5" fill="url(#dspCone)"/>
+        <path d="M-7.5 -6 Q0 -2 7.5 -6 M-8.5 1 Q0 5 8.5 1 M-7.5 8 Q0 12 7.5 8" fill="none" stroke="#47260f" stroke-width="1.6"/>
+      </g>
+      <g transform="translate(58, 88) rotate(48)">
+        <ellipse cx="0" cy="0" rx="8.5" ry="12.5" fill="url(#dspCone)"/>
+        <path d="M-6 -4 Q0 -1 6 -4 M-6.5 2 Q0 5 6.5 2" fill="none" stroke="#47260f" stroke-width="1.4"/>
+      </g>
+      <g transform="translate(130.5, 78) scale(1, -1)">
+        <rect x="-2.5" y="-12" width="5" height="4" rx="1" fill="#d6b25e"/>
+        <circle cx="0" cy="0" r="8.5" fill="url(#dspRedBall)"/>
+        <circle cx="-3" cy="-3" r="2.2" fill="#ffd6d6" opacity="0.85"/>
+      </g>
+      <g transform="translate(68.2, 126) scale(1, -1)">
+        <rect x="-2.25" y="-10" width="4.5" height="3.5" rx="1" fill="#d6b25e"/>
+        <circle cx="0" cy="0" r="7.5" fill="url(#dspGoldBall)"/>
+        <circle cx="-2.4" cy="-2.5" r="1.9" fill="#ffffff" opacity="0.85"/>
+      </g>
+      <circle cx="48" cy="36" r="6.2" fill="url(#dspBerry)"/>
+      <circle cx="59" cy="41" r="5.6" fill="url(#dspBerry)"/>
+      <circle cx="52" cy="47" r="5.2" fill="url(#dspBerry)"/>
+      <circle cx="32" cy="96" r="5.8" fill="url(#dspBerry)"/>
+      <circle cx="42" cy="102" r="5.2" fill="url(#dspBerry)"/>
+    </svg>
+  </div>
+
+  <!-- Falling Background Snowflakes + Yellow Sparkles (No spinning/flipping) -->
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- Active Game Top Bar -->
+    <header class="topbar" id="gameTopbar" style="display:none;">
+      <svg class="banner-red-bulb-overlay" width="26" height="36" viewBox="0 0 28 38" aria-hidden="true">
+        <path d="M14 0 L14 7" stroke="#3a2518" stroke-width="2.2"/>
+        <rect x="10" y="6" width="8" height="5" rx="2" fill="#5c4033"/>
+        <ellipse cx="14" cy="22" rx="10" ry="12.5" fill="#ff3b3b"/>
+        <ellipse cx="10.5" cy="18" rx="3" ry="4.5" fill="#ff9e9e" opacity="0.8"/>
+      </svg>
+
+      <div class="title-block">
+        <h1>Winter Market</h1>
+        <p>English Classroom Game &bull; Cozy Winter Edition</p>
+      </div>
+      <div class="controls">
+        <button class="btn" id="howToPlayBtn" type="button">How to play</button>
+        <button class="btn btn-gold" id="finishGameBtn" type="button">Finish</button>
+        <button class="btn" id="resetGameBtn" type="button">Reset Game</button>
+      </div>
+    </header>
+
+    <!-- Start Screen -->
+    <section class="lobby-card" id="setupLobby">
+      <div class="lobby-hero-banner">
+        <h2>Winter Market</h2>
+        <p>English Classroom Game  &bull; Collect Snowcoins &amp; Fill Your Winter Basket</p>
+      </div>
+
+      <div class="lobby-top">
+        <h3>Choose Your Teams</h3>
+        <select id="teamCountSelect" class="team-count" aria-label="Number of teams">
+          <option value="2">2 Teams</option>
+          <option value="3">3 Teams</option>
+          <option value="4">4 Teams</option>
+        </select>
+      </div>
+
+      <div class="setup-grid" id="setupGrid"></div>
+
+      <div class="lobby-cta-pair">
+        <button class="lets-go-btn" id="letsGoBtn" type="button">Lets go</button>
+        <button class="lobby-howto-cta" id="lobbyRulesBtn" type="button">How to play</button>
+      </div>
+    </section>
+
+    <!-- Gameplay Screen -->
+    <div class="game-screen" id="gameScreen">
+      <div class="main-layout">
+        <div>
+          <div class="teams-grid" id="teamsGrid"></div>
+
+          <section class="stage-card">
+            <div class="stage-top">
+              <div class="active-banner" id="activeBanner">Turn: Red Foxes</div>
+              <div class="stall-buttons">
+                <button class="stall-btn stall-safe" id="safeStallBtn" type="button">
+                  <span>Safe Stall (+1 Coin)</span>
+                  <span class="stall-sub">Say answer aloud &amp; choose</span>
+                </button>
+                <button class="stall-btn stall-bold" id="boldStallBtn" type="button">
+                  <span>Bold Stall (+2 Coins)</span>
+                  <span class="stall-sub">Answer + 1 own sentence</span>
+                </button>
+                <button class="stall-btn stall-skip" id="skipTurnBtn" type="button">
+                  <span>Skip Turn</span>
+                  <span class="stall-sub">-1 Basket Item &amp; next team</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="question-box">
+              <div class="q-meta">
+                <span class="q-badge" id="qBadge">TURN ORDER READY</span>
+                <span class="q-mode-tag" id="qModeTag">Choose Safe, Bold, or Skip</span>
+              </div>
+              <div class="q-prompt" id="qPrompt">
+                Click <strong>Safe Stall (+1)</strong> or <strong>Bold Stall (+2)</strong> for <strong>Red Foxes</strong>, or click <strong>Skip Turn</strong> (-1 basket item).
+              </div>
+              <div id="boldReminder" class="bold-reminder" style="display:none;">
+                Bold Challenge: Choose the right option AND make 1 simple sentence of your own aloud!
+              </div>
+              <div class="options-grid" id="optionsGrid"></div>
+              <div class="feedback-area" id="feedbackArea">
+                Tip: Teams take turns in order. Students say their answer aloud in English before clicking!
+              </div>
+              <div class="post-actions" id="postActions" style="display:none;">
+                <div class="steal-group" id="stealGroup"></div>
+                <button class="btn btn-gold" id="confirmNextBtn" type="button">Next Team &rarr;</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="sidebar">
+          <div class="sidebar-head">
+            <h2>Helper Phrases</h2>
+            <span class="hint-bulb-badge">
+              <svg class="hint-bulb-icon" width="15" height="20" viewBox="0 0 24 32" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="5" rx="1.5" fill="#5c4033"/>
+                <circle cx="12" cy="17" r="8.5" fill="#ffd447"/>
+                <ellipse cx="9.5" cy="14" rx="2.3" ry="3.4" fill="#fffbe0" opacity="0.88"/>
+              </svg>
+              <span>Hint</span>
+            </span>
+          </div>
+          <p>Use these frames for <strong>Bold Stall (+2 coins)</strong>:</p>
+          <div class="phrase-card">I wear ... in winter.<span>Example: I wear a warm coat and gloves.</span></div>
+          <div class="phrase-card">In winter, I can ...<span>Example: In winter, I can make a snowman.</span></div>
+          <div class="phrase-card">I like ... because ...<span>Example: I like hot chocolate because it is tasty.</span></div>
+          <div class="phrase-card">I have got ... / She has got ...<span>Example: I have got a warm sweater.</span></div>
+          <div class="phrase-card">It is ... in winter.<span>Example: It is cold and snowy in winter.</span></div>
+          <div class="pool-info">
+            <span>Unique cards left:</span>
+            <span id="poolCount">16 / 16</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Volume Control Button & Separate Music/SFX Popover -->
+  <div class="corner-vol-wrap">
+    <div class="vol-popover" id="volPopover" role="dialog" aria-label="Volume Controls">
+      <div class="vol-popover-title">Volume &amp; Sound Controls</div>
+
+      <div class="vol-channel">
+        <div class="vol-channel-head">
+          <span>Music</span>
+          <button type="button" class="vol-toggle-mini off" id="popMusicToggle">OFF</button>
+        </div>
+        <div class="vol-slider-row">
+          <input type="range" id="musicVolSlider" min="0" max="100" value="65" aria-label="Music Volume" />
+          <span class="vol-pct" id="musicVolPct">65%</span>
+        </div>
+      </div>
+
+      <div class="vol-channel">
+        <div class="vol-channel-head">
+          <span>Sound Effects (SFX)</span>
+          <button type="button" class="vol-toggle-mini on" id="popSfxToggle">ON</button>
+        </div>
+        <div class="vol-slider-row">
+          <input type="range" id="sfxVolSlider" min="0" max="100" value="75" aria-label="Sound Effects Volume" />
+          <span class="vol-pct" id="sfxVolPct">75%</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="corner-vol-btn" id="cornerVolBtn" aria-expanded="false">
+      <span>🔊</span>
+      <span>Volume</span>
+    </button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-top">
+        <h3 id="modalTitle">How to play</h3>
+        <button class="close-btn" id="closeModalBtn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const BG_SNOWFLAKE_URL = "https://freepngimg.com/thumb/snowflakes/14-snowflake-png-image.png";
+
+      function fallbackSnowflakeSvg() {
+        return `<svg viewBox="0 0 32 32" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#e6f5ff" stroke-width="2.2" stroke-linecap="round">
+            <line x1="16" y1="3" x2="16" y2="29"/>
+            <line x1="3" y1="16" x2="29" y2="16"/>
+            <path d="M12.5 6.5 L16 10 L19.5 6.5"/>
+            <path d="M12.5 25.5 L16 22 L19.5 25.5"/>
+            <path d="M6.5 12.5 L10 16 L6.5 19.5"/>
+            <path d="M25.5 12.5 L22 16 L25.5 19.5"/>
+          </g>
+        </svg>`;
+      }
+
+      /* --- Extra Background Snowflakes + Yellow Sparkles (No spinning/flipping) --- */
+      const snowLayer = document.getElementById("snowLayer");
+      const flakeOpacities = ["0.20", "0.32", "0.45", "0.58", "0.26", "0.50", "0.38"];
+      for (let i = 0; i < 32; i++) {
+        const wrap = document.createElement("div");
+        wrap.className = "flake-item";
+        const px = i % 2 === 0 ? (15 + (i % 4) * 3) : (26 + (i % 4) * 5);
+        const dur = 14 + (i % 7) * 2.3;
+
+        wrap.style.width = px + "px";
+        wrap.style.height = px + "px";
+        wrap.style.left = ((i * 3.1 + 0.8) % 97) + "%";
+        wrap.style.opacity = flakeOpacities[i % flakeOpacities.length];
+        wrap.style.animationDuration = dur + "s";
+        wrap.style.animationDelay = (-((i * 2.1) % dur)).toFixed(1) + "s";
+
+        const img = document.createElement("img");
+        img.alt = "";
+        img.src = BG_SNOWFLAKE_URL;
+        img.addEventListener("error", function () {
+          wrap.innerHTML = fallbackSnowflakeSvg();
+        }, { once: true });
+        wrap.appendChild(img);
+        snowLayer.appendChild(wrap);
+      }
+
+      for (let s = 0; s < 28; s++) {
+        const sp = document.createElement("div");
+        sp.className = "sparkle";
+        const sz = 10 + (s % 4) * 3.5;
+        sp.style.left = ((s * 3.5 + 1.5) % 97.5) + "%";
+        sp.style.top = ((s * 6.3 + 3) % 94) + "%";
+        sp.style.animationDuration = (2.3 + (s % 4) * 0.75) + "s";
+        sp.style.animationDelay = (-((s * 0.7) % 3)).toFixed(1) + "s";
+        sp.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24">
+          <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#ffd966"/>
+        </svg>`;
+        snowLayer.appendChild(sp);
+      }
+
+      /* --- Realistic Snowcoin with Crystalline 6-Branch Snowflake --- */
+      let coinUid = 0;
+      function snowcoinLogoSvg(size) {
+        const s = size || 24;
+        const id = "sc" + (++coinUid);
+        return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}Rim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff0a8"/><stop offset="50%" stop-color="#d99f2b"/><stop offset="100%" stop-color="#87580a"/>
+            </linearGradient>
+            <radialGradient id="${id}Face" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#ffe785"/><stop offset="58%" stop-color="#e3ad38"/><stop offset="100%" stop-color="#a87214"/>
+            </radialGradient>
+          </defs>
+          <circle cx="20" cy="21.5" r="16" fill="#6b4406" opacity="0.45"/>
+          <circle cx="20" cy="19.5" r="16" fill="url(#${id}Rim)"/>
+          <circle cx="20" cy="19.5" r="13.2" fill="url(#${id}Face)" stroke="#7a4e09" stroke-width="1.1"/>
+          <g stroke="#593604" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <line x1="20" y1="10.2" x2="20" y2="28.8"/>
+            <line x1="11.9" y1="14.8" x2="28.1" y2="24.2"/>
+            <line x1="28.1" y1="14.8" x2="11.9" y2="24.2"/>
+            <path d="M17.8 12.4 L20 14.4 L22.2 12.4"/>
+            <path d="M17.8 26.6 L20 24.6 L22.2 26.6"/>
+            <path d="M13.4 17.5 L16.1 17.2 L15.4 14.5"/>
+            <path d="M26.6 21.5 L23.9 21.8 L24.6 24.5"/>
+            <path d="M15.4 24.5 L16.1 21.8 L13.4 21.5"/>
+            <path d="M24.6 14.5 L23.9 17.2 L26.6 17.5"/>
+          </g>
+        </svg>`;
+      }
+
+      /* --- Gentle Piano Engine: Perry Como "Magic Moments" & Slower Shchedryk --- */
+      let audioCtx = null;
+      let bgmTimer = null;
+      let shchedrykTimer = null;
+      let bgmStep = 0;
+      let musicOn = false;
+      let sfxOn = true;
+      let musicVolume = 0.65;
+      let sfxVolume = 0.75;
+
+      function getAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playGentlePiano(freq, dur, basePeak, delay, channelGain) {
+        if (channelGain <= 0.001) return;
+        const ctx = getAudio();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + (delay || 0);
+        const peak = basePeak * channelGain;
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const lpf = ctx.createBiquadFilter();
+        const env = ctx.createGain();
+        const overtoneGain = ctx.createGain();
+
+        osc1.type = "sine";
+        osc2.type = "sine";
+        osc1.frequency.setValueAtTime(freq, t0);
+        osc2.frequency.setValueAtTime(freq * 2, t0);
+
+        overtoneGain.gain.setValueAtTime(0.08, t0);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.002, t0 + Math.min(dur, 0.55));
+
+        lpf.type = "lowpass";
+        lpf.frequency.setValueAtTime(1450, t0);
+        lpf.frequency.exponentialRampToValueAtTime(480, t0 + dur);
+
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(peak, t0 + 0.035);
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+        osc1.connect(lpf);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(lpf);
+        lpf.connect(env);
+        env.connect(ctx.destination);
+
+        osc1.start(t0);
+        osc2.start(t0);
+        osc1.stop(t0 + dur + 0.06);
+        osc2.stop(t0 + dur + 0.06);
+      }
+
+      function soundCorrect() {
+        if (!sfxOn || sfxVolume <= 0.001) return;
+        playGentlePiano(523.25, 0.45, 0.075, 0, sfxVolume);
+        playGentlePiano(659.25, 0.5, 0.075, 0.13, sfxVolume);
+        playGentlePiano(783.99, 0.72, 0.08, 0.26, sfxVolume);
+      }
+
+      function soundWrong() {
+        if (!sfxOn || sfxVolume <= 0.001) return;
+        playGentlePiano(293.66, 0.36, 0.055, 0, sfxVolume);
+        playGentlePiano(246.94, 0.48, 0.05, 0.16, sfxVolume);
+      }
+
+      const magicMomentsKissPhrase = [
+        { note: 587.33, dur: 0.48, chord: 392.00 },
+        { note: 659.25, dur: 0.48, chord: null },
+        { note: 587.33, dur: 0.48, chord: 493.88 },
+        { note: 523.25, dur: 0.48, chord: null },
+        { note: 493.88, dur: 0.96, chord: 329.63 },
+        { note: 493.88, dur: 0.48, chord: 440.00 },
+        { note: 587.33, dur: 0.48, chord: null },
+        { note: 523.25, dur: 0.48, chord: 293.66 },
+        { note: 440.00, dur: 0.48, chord: null },
+        { note: 392.00, dur: 1.05, chord: 196.00 }
+      ];
+
+      function scheduleMagicMomentsStep() {
+        if (!musicOn) return;
+        const item = magicMomentsKissPhrase[bgmStep % magicMomentsKissPhrase.length];
+        playGentlePiano(item.note, item.dur + 0.55, 0.052, 0, musicVolume);
+        if (item.chord) {
+          playGentlePiano(item.chord, item.dur + 0.75, 0.032, 0.02, musicVolume);
+        }
+        bgmStep++;
+        bgmTimer = setTimeout(scheduleMagicMomentsStep, Math.round(item.dur * 1000));
+      }
+
+      function startMagicMomentsMusic() {
+        stopBackgroundMusic();
+        musicOn = true;
+        getAudio();
+        bgmStep = 0;
+        scheduleMagicMomentsStep();
+      }
+
+      function stopBackgroundMusic() {
+        musicOn = false;
+        if (bgmTimer) {
+          clearTimeout(bgmTimer);
+          bgmTimer = null;
+        }
+        if (shchedrykTimer) {
+          clearTimeout(shchedrykTimer);
+          shchedrykTimer = null;
+        }
+      }
+
+      /* Slower piano Shchedryk that cleanly returns musicOn to false after finishing */
+      function playPianoShchedryk() {
+        stopBackgroundMusic();
+        if (musicVolume <= 0.001) {
+          musicOn = false;
+          syncAudioControls();
+          return;
+        }
+        musicOn = true;
+        getAudio();
+        syncAudioControls();
+
+        const stepSec = 0.275;
+        const motifCells = [
+          [466.16, 440.00, 466.16, 392.00, 196.00],
+          [466.16, 440.00, 466.16, 392.00, null],
+          [466.16, 440.00, 466.16, 392.00, 293.66],
+          [466.16, 440.00, 466.16, 392.00, null],
+          [523.25, 493.88, 523.25, 440.00, 220.00],
+          [523.25, 493.88, 523.25, 440.00, null],
+          [659.25, 587.33, 523.25, 493.88, 246.94],
+          [466.16, 440.00, 466.16, 392.00, 196.00]
+        ];
+
+        let idx = 0;
+        motifCells.forEach(function (cell) {
+          const cellStart = idx * stepSec;
+          if (cell[4]) {
+            playGentlePiano(cell[4], stepSec * 4.2, 0.036, cellStart, musicVolume);
+          }
+          for (let n = 0; n < 4; n++) {
+            const delay = (idx + n) * stepSec;
+            const len = n === 3 ? stepSec * 1.9 : stepSec * 1.15;
+            playGentlePiano(cell[n], len, n === 0 ? 0.058 : 0.046, delay, musicVolume);
+          }
+          idx += 4;
+        });
+
+        const totalMs = Math.ceil(idx * stepSec * 1000) + 450;
+        shchedrykTimer = setTimeout(function () {
+          musicOn = false;
+          shchedrykTimer = null;
+          syncAudioControls();
+        }, totalMs);
+      }
+
+      /* --- 3D Basket Icons --- */
+      function basketIcon3D(id, size) {
+        const s = size || 22;
+        if (id === "drink") {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 36 36">
+            <defs>
+              <linearGradient id="mug3d" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#eb8f68"/><stop offset="100%" stop-color="#9c4020"/>
+              </linearGradient>
+              <linearGradient id="cream3d" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f2e1c2"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 14h4.5a4 4 0 0 1 0 8H24" fill="none" stroke="#9c4020" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="8" y="12" width="17" height="16" rx="5" fill="url(#mug3d)"/>
+            <ellipse cx="16.5" cy="12" rx="8.5" ry="3.5" fill="url(#cream3d)"/>
+            <path d="M13 6c0-1.5 1.5-2 1-3.5M19 6c0-1.5 1.5-2 1-3.5" stroke="#d9b886" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>`;
+        }
+        if (id === "outfit") {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 36 36">
+            <defs>
+              <linearGradient id="coat3d" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#5bb08b"/><stop offset="100%" stop-color="#1d5c40"/>
+              </linearGradient>
+              <linearGradient id="trim3d" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#e3d2b2"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 7l6 4 6-4 5 5-4 4v14H11V16L7 12l5-5z" fill="url(#coat3d)"/>
+            <path d="M13 8l5 4 5-4" fill="none" stroke="url(#trim3d)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="11" y="26" width="14" height="4" rx="2" fill="url(#trim3d)"/>
+          </svg>`;
+        }
+        if (id === "fun") {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 36 36">
+            <defs>
+              <radialGradient id="fun3d" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#bdf0ff"/><stop offset="65%" stop-color="#55a3cc"/><stop offset="100%" stop-color="#286487"/>
+              </radialGradient>
+            </defs>
+            <circle cx="18" cy="18" r="12" fill="url(#fun3d)"/>
+            <path d="M18 8v20M8 18h20M11 11l14 14M25 11L11 25" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (id === "gift") {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 36 36">
+            <defs>
+              <linearGradient id="gift3d" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f06b5b"/><stop offset="100%" stop-color="#a62a1e"/>
+              </linearGradient>
+              <linearGradient id="rib3d" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffe291"/><stop offset="100%" stop-color="#cc9b34"/>
+              </linearGradient>
+            </defs>
+            <rect x="7" y="15" width="22" height="14" rx="3.5" fill="url(#gift3d)"/>
+            <rect x="6" y="11" width="24" height="5.5" rx="2.5" fill="url(#gift3d)"/>
+            <rect x="16" y="11" width="4" height="18" fill="url(#rib3d)"/>
+            <path d="M18 11c-3-4.5-7.5-4.5-7.5-1.5S15 11 18 11zm0 0c3-4.5 7.5-4.5 7.5-1.5S21 11 18 11z" fill="url(#rib3d)"/>
+          </svg>`;
+        }
+        return `<svg width="${s}" height="${s}" viewBox="0 0 36 36">
+          <defs>
+            <radialGradient id="mood3d" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fff2b2"/><stop offset="60%" stop-color="#f2c45a"/><stop offset="100%" stop-color="#c2871c"/>
+            </radialGradient>
+          </defs>
+          <polygon points="18,4 22.3,13 32,14.2 24.8,21 26.8,30.6 18,25.8 9.2,30.6 11.2,21 4,14.2 13.7,13" fill="url(#mood3d)"/>
+        </svg>`;
+      }
+
+      /* --- 3D Team Avatars --- */
+      let avatarUid = 0;
+      function avatar3DSvg(kind, size) {
+        const s = size || 34;
+        const uid = "av" + (++avatarUid);
+
+        if (kind === "fox") {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 48 48">
+            <defs>
+              <radialGradient id="${uid}a" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ff8c70"/><stop offset="65%" stop-color="#de452c"/><stop offset="100%" stop-color="#961e0c"/>
+              </radialGradient>
+              <linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fffdf9"/><stop offset="100%" stop-color="#f0dec2"/>
+              </linearGradient>
+            </defs>
+            <polygon points="8,8 18,17 9,23" fill="#b32b16"/>
+            <polygon points="40,8 30,17 39,23" fill="#b32b16"/>
+            <ellipse cx="24" cy="27" rx="16.5" ry="13.5" fill="url(#${uid}a)"/>
+            <path d="M9 29 Q24 41 39 29 Q33 40 24 40 Q15 40 9 29 Z" fill="url(#${uid}b)"/>
+            <ellipse cx="18" cy="24" rx="3.4" ry="3.8" fill="#1d2420"/>
+            <ellipse cx="30" cy="24" rx="3.4" ry="3.8" fill="#1d2420"/>
+            <circle cx="16.9" cy="22.6" r="1.3" fill="#ffffff"/>
+            <circle cx="28.9" cy="22.6" r="1.3" fill="#ffffff"/>
+            <circle cx="24" cy="30" r="2.8" fill="#241c18"/>
+          </svg>`;
+        }
+        if (kind === "owl") {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 48 48">
+            <defs>
+              <radialGradient id="${uid}a" cx="35%" cy="25%" r="75%">
+                <stop offset="0%" stop-color="#74b5f5"/><stop offset="65%" stop-color="#3576bd"/><stop offset="100%" stop-color="#194378"/>
+              </radialGradient>
+              <linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffe385"/><stop offset="100%" stop-color="#d4951e"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="24" cy="25" rx="15" ry="16.5" fill="url(#${uid}a)"/>
+            <circle cx="18" cy="21" r="6" fill="#fffdf8"/>
+            <circle cx="30" cy="21" r="6" fill="#fffdf8"/>
+            <circle cx="18" cy="21" r="3" fill="#162436"/>
+            <circle cx="30" cy="21" r="3" fill="#162436"/>
+            <circle cx="16.9" cy="19.8" r="1.2" fill="#ffffff"/>
+            <circle cx="28.9" cy="19.8" r="1.2" fill="#ffffff"/>
+            <polygon points="24,24 20.2,30 27.8,30" fill="url(#${uid}b)"/>
+          </svg>`;
+        }
+        if (kind === "bear") {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 48 48">
+            <defs>
+              <radialGradient id="${uid}a" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ffe07d"/><stop offset="65%" stop-color="#d99f2b"/><stop offset="100%" stop-color="#8f5d0d"/>
+              </radialGradient>
+              <radialGradient id="${uid}b" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fffaf0"/><stop offset="100%" stop-color="#ebd3a9"/>
+              </radialGradient>
+            </defs>
+            <circle cx="12" cy="14" r="6.2" fill="#ad7314"/>
+            <circle cx="36" cy="14" r="6.2" fill="#ad7314"/>
+            <circle cx="12" cy="14" r="3.2" fill="#ebd3a9"/>
+            <circle cx="36" cy="14" r="3.2" fill="#ebd3a9"/>
+            <circle cx="24" cy="27" r="15" fill="url(#${uid}a)"/>
+            <ellipse cx="24" cy="31" rx="7.2" ry="5.2" fill="url(#${uid}b)"/>
+            <circle cx="18.5" cy="24" r="2.8" fill="#241b12"/>
+            <circle cx="29.5" cy="24" r="2.8" fill="#241b12"/>
+            <circle cx="17.5" cy="22.9" r="1.1" fill="#ffffff"/>
+            <circle cx="28.5" cy="22.9" r="1.1" fill="#ffffff"/>
+            <ellipse cx="24" cy="29.5" rx="3" ry="2.2" fill="#241b12"/>
+          </svg>`;
+        }
+        return `<svg width="${s}" height="${s}" viewBox="0 0 48 48">
+          <defs>
+            <radialGradient id="${uid}a" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#5cd196"/><stop offset="65%" stop-color="#228554"/><stop offset="100%" stop-color="#0f4d2e"/>
+            </radialGradient>
+          </defs>
+          <polygon points="10,7 19,17 10,23" fill="#165e3b"/>
+          <polygon points="38,7 29,17 38,23" fill="#165e3b"/>
+          <ellipse cx="24" cy="27" rx="16" ry="14" fill="url(#${uid}a)"/>
+          <path d="M12 31 Q24 40 36 31 Q30 39 24 39 Q18 39 12 31 Z" fill="#eef7f2"/>
+          <circle cx="18.5" cy="24" r="2.8" fill="#ffffff"/>
+          <circle cx="29.5" cy="24" r="2.8" fill="#ffffff"/>
+          <circle cx="18.5" cy="24" r="1.5" fill="#11241b"/>
+          <circle cx="29.5" cy="24" r="1.5" fill="#11241b"/>
+          <circle cx="17.8" cy="23.1" r="0.7" fill="#ffffff"/>
+          <circle cx="28.8" cy="23.1" r="0.7" fill="#ffffff"/>
+          <ellipse cx="24" cy="30.5" rx="3" ry="2.1" fill="#11241b"/>
+        </svg>`;
+      }
+
+      const MASCOT_OPTIONS = [
+        { key: "fox", label: "Red Foxes" },
+        { key: "wolf", label: "Emerald Wolves" },
+        { key: "owl", label: "Blue Owls" },
+        { key: "bear", label: "Golden Bears" }
+      ];
+
+      const BASKET_ITEMS = [
+        { id: "drink", label: "Warm Drink" },
+        { id: "outfit", label: "Warm Outfit" },
+        { id: "fun", label: "Winter Fun" },
+        { id: "gift", label: "Festival Gift" },
+        { id: "mood", label: "Good Mood" }
+      ];
+
+      const QUESTIONS = [
+        { id: 1, item: "outfit", q: "It is very cold and snowy outside. What do you wear?", options: ["A warm coat", "A swimsuit", "Sunglasses", "Flip-flops"], answer: 0, explain: "Correct! A warm coat keeps you warm in cold and snowy weather." },
+        { id: 2, item: "fun", q: 'Complete the sentence: "In winter, I ___ make a snowman."', options: ["can", "am", "have", "does"], answer: 0, explain: 'Correct! We use "can" to talk about abilities.' },
+        { id: 3, item: "drink", q: "You come home cold. What is a nice warm drink?", options: ["Hot tea", "Cold lemonade", "Iced coffee", "Cold water"], answer: 0, explain: "Correct! Hot tea is great when you feel cold." },
+        { id: 4, item: "outfit", q: "Look! It ___ right now. Take your umbrella!", options: ["is raining", "rain", "rained", "are rain"], answer: 0, explain: 'Correct! We use "is raining" for an action happening right now.' },
+        { id: 5, item: "fun", q: "Which activity is a winter sport?", options: ["Ice skating", "Swimming in the sea", "Playing beach volleyball", "Sunbathing"], answer: 0, explain: "Correct! Ice skating is a popular winter activity." },
+        { id: 6, item: "mood", q: "Choose the right sentence:", options: ["I like winter holidays.", "I likes winter holidays.", "I am like winter holidays.", "I liking winter holidays."], answer: 0, explain: 'Correct! With "I", we say "I like...".' },
+        { id: 7, item: "outfit", q: "You wear these on your hands when it is freezing. What are they?", options: ["Gloves", "Socks", "Shorts", "T-shirts"], answer: 0, explain: "Correct! Gloves keep your hands warm in winter." },
+        { id: 8, item: "mood", q: "Your friend has no warm hat. What do you say?", options: ["Take my hat!", "I don't care.", "Go away!", "No winter."], answer: 0, explain: 'Correct! "Take my hat!" is friendly and helpful.' },
+        { id: 9, item: "drink", q: "How often do you drink warm tea in winter?", options: ["Every day", "Yesterday", "Tomorrow", "Last year"], answer: 0, explain: 'Correct! "Every day" shows how often something happens.' },
+        { id: 10, item: "gift", q: "You get a nice gift and smile. How do you feel?", options: ["Happy", "Angry", "Bored", "Scared"], answer: 0, explain: "Correct! Getting a nice gift makes you feel happy." },
+        { id: 11, item: "outfit", q: 'Complete the sentence: "She ___ a warm sweater."', options: ["has got", "have got", "is got", "are got"], answer: 0, explain: 'Correct! With "she", we use "has got".' },
+        { id: 12, item: "fun", q: "You are at a winter party with friends. What can you do?", options: ["Listen to music and dance", "Sleep all day", "Do math homework", "Clean the fridge"], answer: 0, explain: "Correct! Listening to music and dancing fits a party well." },
+        { id: 13, item: "gift", q: '"___ is your favourite winter day?" — "December 31!"', options: ["What", "Who", "Where", "How many"], answer: 0, explain: 'Correct! We say "What is your favourite winter day?" to ask about a special day.' },
+        { id: 14, item: "mood", q: "Your phone battery is low before a walk. What is a smart idea?", options: ["Charge it first", "Throw it in the snow", "Turn off the screen forever", "Break it"], answer: 0, explain: "Correct! Charging your phone before going out is a great idea." },
+        { id: 15, item: "drink", q: 'Complete the sentence: "They ___ hot chocolate after skating."', options: ["drink", "drinks", "drinking", "is drink"], answer: 0, explain: 'Correct! With "they", we use "drink" in Present Simple.' },
+        { id: 16, item: "gift", q: 'Complete the sentence: "We ___ got a big Christmas tree."', options: ["have", "has", "are", "am"], answer: 0, explain: 'Correct! With "we", we say "we have got".' }
+      ];
+
+      let setupConfigs = [
+        { mascot: "fox", name: "Red Foxes" },
+        { mascot: "wolf", name: "Emerald Wolves" },
+        { mascot: "owl", name: "Blue Owls" },
+        { mascot: "bear", name: "Golden Bears" }
+      ];
+
+      let teams = [];
+      let currentTeam = 0;
+      let remainingIds = [];
+      let answered = false;
+      let finishedGame = false;
+
+      const gameTopbar = document.getElementById("gameTopbar");
+      const setupLobby = document.getElementById("setupLobby");
+      const gameScreen = document.getElementById("gameScreen");
+      const setupGrid = document.getElementById("setupGrid");
+      const teamCountSelect = document.getElementById("teamCountSelect");
+      const teamsGrid = document.getElementById("teamsGrid");
+      const activeBanner = document.getElementById("activeBanner");
+      const safeStallBtn = document.getElementById("safeStallBtn");
+      const boldStallBtn = document.getElementById("boldStallBtn");
+      const skipTurnBtn = document.getElementById("skipTurnBtn");
+      const qBadge = document.getElementById("qBadge");
+      const qModeTag = document.getElementById("qModeTag");
+      const qPrompt = document.getElementById("qPrompt");
+      const boldReminder = document.getElementById("boldReminder");
+      const optionsGrid = document.getElementById("optionsGrid");
+      const feedbackArea = document.getElementById("feedbackArea");
+      const postActions = document.getElementById("postActions");
+      const stealGroup = document.getElementById("stealGroup");
+      const confirmNextBtn = document.getElementById("confirmNextBtn");
+      const poolCount = document.getElementById("poolCount");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalContent = document.getElementById("modalContent");
+
+      const cornerVolBtn = document.getElementById("cornerVolBtn");
+      const volPopover = document.getElementById("volPopover");
+      const popMusicToggle = document.getElementById("popMusicToggle");
+      const popSfxToggle = document.getElementById("popSfxToggle");
+      const musicVolSlider = document.getElementById("musicVolSlider");
+      const sfxVolSlider = document.getElementById("sfxVolSlider");
+      const musicVolPct = document.getElementById("musicVolPct");
+      const sfxVolPct = document.getElementById("sfxVolPct");
+
+      function syncAudioControls() {
+        popMusicToggle.textContent = musicOn ? "ON" : "OFF";
+        popMusicToggle.classList.toggle("on", musicOn);
+        popMusicToggle.classList.toggle("off", !musicOn);
+
+        popSfxToggle.textContent = sfxOn ? "ON" : "OFF";
+        popSfxToggle.classList.toggle("on", sfxOn);
+        popSfxToggle.classList.toggle("off", !sfxOn);
+
+        const mPct = Math.round(musicVolume * 100);
+        const sPct = Math.round(sfxVolume * 100);
+        musicVolSlider.value = String(mPct);
+        sfxVolSlider.value = String(sPct);
+        musicVolPct.textContent = mPct + "%";
+        sfxVolPct.textContent = sPct + "%";
+      }
+
+      /* Prevent duplicate mascots or duplicate team names in active lobby slots */
+      function normalizeUniqueSetup(count, preferredIdx) {
+        const usedMascots = new Set();
+        for (let i = 0; i < count; i++) {
+          if (i === preferredIdx) {
+            usedMascots.add(setupConfigs[i].mascot);
+          }
+        }
+        for (let i = 0; i < count; i++) {
+          if (i === preferredIdx) continue;
+          if (usedMascots.has(setupConfigs[i].mascot)) {
+            const freeMascot = MASCOT_OPTIONS.find(function (m) {
+              return !usedMascots.has(m.key);
+            });
+            if (freeMascot) {
+              setupConfigs[i].mascot = freeMascot.key;
+              setupConfigs[i].name = freeMascot.label;
+            }
+          }
+          usedMascots.add(setupConfigs[i].mascot);
+        }
+
+        const usedNames = new Set();
+        for (let i = 0; i < count; i++) {
+          const clean = (setupConfigs[i].name || "").trim();
+          if (!clean || usedNames.has(clean.toLowerCase())) {
+            let candidate = "Team " + (i + 1);
+            let k = 2;
+            while (usedNames.has(candidate.toLowerCase())) {
+              candidate = "Team " + (i + 1) + " (" + k + ")";
+              k++;
+            }
+            setupConfigs[i].name = candidate;
+          }
+          usedNames.add(setupConfigs[i].name.trim().toLowerCase());
+        }
+      }
+
+      function renderSetupLobby() {
+        const count = parseInt(teamCountSelect.value, 10);
+        normalizeUniqueSetup(count, -1);
+        setupGrid.innerHTML = "";
+
+        for (let i = 0; i < count; i++) {
+          const cfg = setupConfigs[i];
+          const takenByOthers = new Set();
+          for (let j = 0; j < count; j++) {
+            if (j !== i) takenByOthers.add(setupConfigs[j].mascot);
+          }
+
+          const optsHtml = MASCOT_OPTIONS.map(function (m) {
+            const isTaken = takenByOthers.has(m.key);
+            return `<option value="${m.key}" ${cfg.mascot === m.key ? "selected" : ""} ${isTaken ? "disabled" : ""}>${m.label}${isTaken ? " (selected)" : ""}</option>`;
+          }).join("");
+
+          const box = document.createElement("div");
+          box.className = "setup-team-box";
+          box.innerHTML = `
+            <div class="setup-head">
+              <span class="team-avatar-3d" id="setupAvatar${i}">${avatar3DSvg(cfg.mascot, 36)}</span>
+              <div style="flex:1;">
+                <div class="setup-label">Team ${i + 1}</div>
+                <input type="text" class="setup-input" data-sname="${i}" value="${cfg.name.replace(/"/g, "&quot;")}" aria-label="Team ${i + 1} name" />
+              </div>
+            </div>
+            <div>
+              <div class="setup-label" style="margin-bottom:4px;">Character / Mascot</div>
+              <select class="setup-select" data-smascot="${i}" aria-label="Team ${i + 1} character">${optsHtml}</select>
+            </div>
+            <div class="setup-warning" id="setupWarn${i}"></div>
+          `;
+          setupGrid.appendChild(box);
+        }
+
+        setupGrid.querySelectorAll("[data-smascot]").forEach(function (sel) {
+          sel.addEventListener("change", function () {
+            const idx = parseInt(sel.getAttribute("data-smascot"), 10);
+            const chosen = sel.value;
+            setupConfigs[idx].mascot = chosen;
+            const found = MASCOT_OPTIONS.find(function (m) { return m.key === chosen; });
+            if (found) {
+              setupConfigs[idx].name = found.label;
+            }
+            normalizeUniqueSetup(count, idx);
+            renderSetupLobby();
+          });
+        });
+
+        setupGrid.querySelectorAll("[data-sname]").forEach(function (inp) {
+          inp.addEventListener("change", function () {
+            const idx = parseInt(inp.getAttribute("data-sname"), 10);
+            const proposed = inp.value.trim();
+            const warnEl = document.getElementById("setupWarn" + idx);
+
+            if (!proposed) {
+              if (warnEl) warnEl.textContent = "Team name cannot be empty.";
+              inp.value = setupConfigs[idx].name;
+              return;
+            }
+
+            const duplicate = setupConfigs.slice(0, count).some(function (other, j) {
+              return j !== idx && other.name.trim().toLowerCase() === proposed.toLowerCase();
+            });
+
+            if (duplicate) {
+              if (warnEl) warnEl.textContent = "Each team must have a unique name.";
+              inp.value = setupConfigs[idx].name;
+              return;
+            }
+
+            if (warnEl) warnEl.textContent = "";
+            setupConfigs[idx].name = proposed;
+          });
+        });
+      }
+
+      function updatePool() {
+        poolCount.textContent = remainingIds.length + " / " + QUESTIONS.length;
+      }
+
+      function resetStage() {
+        answered = false;
+        activeBanner.textContent = "Turn: " + teams[currentTeam].name;
+        qBadge.textContent = "TURN ORDER READY";
+        qModeTag.textContent = "Choose Safe, Bold, or Skip";
+        qPrompt.innerHTML = "Click <strong>Safe Stall (+1)</strong> or <strong>Bold Stall (+2)</strong> for <strong>" + teams[currentTeam].name + "</strong>, or click <strong>Skip Turn</strong> (-1 basket item).";
+        boldReminder.style.display = "none";
+        optionsGrid.innerHTML = "";
+        feedbackArea.style.color = "#183526";
+        feedbackArea.textContent = "Tip: Teams take turns in order. Students say their answer aloud in English before clicking!";
+        postActions.style.display = "none";
+        stealGroup.innerHTML = "";
+      }
+
+      function renderTeams() {
+        teamsGrid.innerHTML = "";
+        teams.forEach(function (team, idx) {
+          const active = idx === currentTeam && !finishedGame;
+          const card = document.createElement("div");
+          card.className = "team-card" + (active ? " active-turn" : "");
+
+          const basketHtml = BASKET_ITEMS.map(function (it) {
+            const got = team.basket.indexOf(it.id) !== -1;
+            return '<button type="button" class="basket-item ' + (got ? "collected" : "") + '" data-bteam="' + idx + '" data-bitem="' + it.id + '">' + basketIcon3D(it.id, 18) + " " + (got ? "✓ " : "") + it.label + "</button>";
+          }).join("");
+
+          card.innerHTML =
+            '<div class="team-header">' +
+              '<div class="team-name-wrap">' +
+                '<span class="team-avatar-3d">' + avatar3DSvg(team.mascot, 36) + "</span>" +
+                '<span class="team-title-static">' + team.name + "</span>" +
+              "</div>" +
+              (active ? '<span class="turn-pill">Current Turn</span>' : "") +
+            "</div>" +
+            '<div class="coin-row">' +
+              '<div class="coin-display">' + snowcoinLogoSvg(24) + " <span>" + team.coins + " Snowcoins</span></div>" +
+              '<div class="coin-btns">' +
+                '<button type="button" class="mini-btn" data-cidx="' + idx + '" data-cdelta="1">+1</button>' +
+                '<button type="button" class="mini-btn" data-cidx="' + idx + '" data-cdelta="2">+2</button>' +
+                '<button type="button" class="mini-btn minus" data-cidx="' + idx + '" data-cdelta="-1">-1</button>' +
+              "</div>" +
+            "</div>" +
+            '<div class="basket-title">Winter Basket (' + team.basket.length + " / 5)</div>" +
+            '<div class="basket-list">' + basketHtml + "</div>";
+
+          teamsGrid.appendChild(card);
+        });
+
+        teamsGrid.querySelectorAll("[data-cidx]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const idx = parseInt(btn.getAttribute("data-cidx"), 10);
+            const delta = parseInt(btn.getAttribute("data-cdelta"), 10);
+            teams[idx].coins = Math.max(0, teams[idx].coins + delta);
+            renderTeams();
+          });
+        });
+
+        teamsGrid.querySelectorAll("[data-bteam]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const idx = parseInt(btn.getAttribute("data-bteam"), 10);
+            const itemId = btn.getAttribute("data-bitem");
+            const pos = teams[idx].basket.indexOf(itemId);
+            if (pos === -1) teams[idx].basket.push(itemId);
+            else teams[idx].basket.splice(pos, 1);
+            renderTeams();
+          });
+        });
+      }
+
+      function startGameFromLobby() {
+        const count = parseInt(teamCountSelect.value, 10);
+        normalizeUniqueSetup(count, -1);
+        teams = setupConfigs.slice(0, count).map(function (cfg, idx) {
+          return {
+            name: (cfg.name && cfg.name.trim()) || ("Team " + (idx + 1)),
+            mascot: cfg.mascot,
+            coins: 0,
+            basket: []
+          };
+        });
+        currentTeam = 0;
+        remainingIds = QUESTIONS.map(function (q) { return q.id; });
+        finishedGame = false;
+        safeStallBtn.disabled = false;
+        boldStallBtn.disabled = false;
+        skipTurnBtn.disabled = false;
+
+        setupLobby.style.display = "none";
+        gameTopbar.style.display = "flex";
+        gameScreen.classList.add("active");
+
+        updatePool();
+        renderTeams();
+        resetStage();
+      }
+
+      function skipCurrentTeamTurn() {
+        if (finishedGame) return;
+        const t = teams[currentTeam];
+        let lostText = "had no winter basket items to lose";
+        if (t.basket.length > 0) {
+          const removedId = t.basket.pop();
+          const itemObj = BASKET_ITEMS.find(function (x) { return x.id === removedId; });
+          lostText = 'lost "' + (itemObj ? itemObj.label : removedId) + '" from their winter basket';
+        }
+        soundWrong();
+        currentTeam = (currentTeam + 1) % teams.length;
+        renderTeams();
+        resetStage();
+        feedbackArea.style.color = "#b84242";
+        feedbackArea.textContent = t.name + " skipped their turn and " + lostText + ". Now it is " + teams[currentTeam].name + "'s turn!";
+      }
+
+      function drawCard(mode) {
+        if (finishedGame) return;
+        if (remainingIds.length === 0) {
+          showWinner();
+          return;
+        }
+
+        const r = Math.floor(Math.random() * remainingIds.length);
+        const qId = remainingIds.splice(r, 1)[0];
+        updatePool();
+
+        const q = QUESTIONS.find(function (item) { return item.id === qId; });
+        answered = false;
+        const reward = mode === "bold" ? 2 : 1;
+
+        qBadge.textContent = "CARD #" + q.id;
+        qModeTag.textContent = mode === "bold" ? "Bold Stall (+2 Coins)" : "Safe Stall (+1 Coin)";
+        qPrompt.textContent = q.q;
+        boldReminder.style.display = mode === "bold" ? "block" : "none";
+        feedbackArea.style.color = "#183526";
+        feedbackArea.textContent = "Say your answer aloud in English, then click an option.";
+        postActions.style.display = "none";
+        stealGroup.innerHTML = "";
+
+        const choices = q.options.map(function (txt, i) {
+          return { text: txt, ok: i === q.answer };
+        });
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = choices[i];
+          choices[i] = choices[j];
+          choices[j] = tmp;
+        }
+
+        optionsGrid.innerHTML = "";
+        choices.forEach(function (ch) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = ch.text;
+
+          b.addEventListener("click", function () {
+            if (answered) return;
+            answered = true;
+            optionsGrid.querySelectorAll("button").forEach(function (el) { el.disabled = true; });
+
+            if (ch.ok) {
+              soundCorrect();
+              b.classList.add("correct");
+              const t = teams[currentTeam];
+              t.coins += reward;
+              if (t.basket.indexOf(q.item) === -1) t.basket.push(q.item);
+              renderTeams();
+
+              const bItem = BASKET_ITEMS.find(function (x) { return x.id === q.item; });
+              feedbackArea.style.color = "#227b50";
+              feedbackArea.textContent = q.explain + " (+" + reward + " Snowcoin" + (reward > 1 ? "s" : "") + ", " + bItem.label + " added!)";
+            } else {
+              soundWrong();
+              b.classList.add("wrong");
+              feedbackArea.style.color = "#b84242";
+              feedbackArea.textContent = 'Not quite! Correct answer: "' + q.options[q.answer] + '". Another team can Steal +1!';
+
+              stealGroup.innerHTML = '<span style="color:#b84242;font-weight:800;font-size:0.85rem;">Steal +1:</span>';
+              teams.forEach(function (t, idx) {
+                if (idx === currentTeam) return;
+                const sb = document.createElement("button");
+                sb.type = "button";
+                sb.className = "mini-btn";
+                sb.textContent = "+1 " + t.name;
+                sb.addEventListener("click", function () {
+                  soundCorrect();
+                  teams[idx].coins += 1;
+                  if (teams[idx].basket.indexOf(q.item) === -1) teams[idx].basket.push(q.item);
+                  renderTeams();
+                  stealGroup.innerHTML = '<span style="color:#227b50;font-weight:800;font-size:0.85rem;">Stolen by ' + t.name + "!</span>";
+                });
+                stealGroup.appendChild(sb);
+              });
+            }
+
+            confirmNextBtn.textContent = remainingIds.length === 0 ? "See Winner" : "Next Team →";
+            postActions.style.display = "flex";
+          });
+
+          optionsGrid.appendChild(b);
+        });
+      }
+
+      function nextTurn() {
+        if (remainingIds.length === 0) {
+          showWinner();
+          return;
+        }
+        currentTeam = (currentTeam + 1) % teams.length;
+        renderTeams();
+        resetStage();
+      }
+
+      function launchSparklers(container) {
+        if (!container) return;
+        container.innerHTML = "";
+        const colors = ["#ffd447", "#ff6b6b", "#6ee7b7", "#93c5fd", "#fde047"];
+        for (let i = 0; i < 28; i++) {
+          const sp = document.createElement("span");
+          sp.className = "firework-spark";
+          const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.25;
+          const dist = 55 + Math.random() * 115;
+          const dx = Math.round(Math.cos(angle) * dist);
+          const dy = Math.round(Math.sin(angle) * dist);
+          sp.style.left = "50%";
+          sp.style.top = "78px";
+          sp.style.setProperty("--dx", dx + "px");
+          sp.style.setProperty("--dy", dy + "px");
+          sp.style.background = colors[i % colors.length];
+          sp.style.boxShadow = "0 0 10px " + colors[i % colors.length];
+          sp.style.animationDelay = ((i % 5) * 0.08).toFixed(2) + "s";
+          container.appendChild(sp);
+        }
+      }
+
+      function showWinner() {
+        if (!teams.length) return;
+        finishedGame = true;
+        safeStallBtn.disabled = true;
+        boldStallBtn.disabled = true;
+        skipTurnBtn.disabled = true;
+        renderTeams();
+
+        const sorted = teams.slice().sort(function (a, b) {
+          if (b.coins !== a.coins) return b.coins - a.coins;
+          return b.basket.length - a.basket.length;
+        });
+        const win = sorted[0];
+        playPianoShchedryk();
+
+        const collectedItems = BASKET_ITEMS.filter(function (it) {
+          return win.basket.indexOf(it.id) !== -1;
+        });
+
+        const basketHtml = collectedItems.length > 0
+          ? '<div class="winner-basket-heading">Winter Basket (' + collectedItems.length + ' / 5)</div>' +
+            '<div class="winner-basket-3d">' +
+              collectedItems.map(function (it) {
+                return '<div class="winner-item-3d">' + basketIcon3D(it.id, 36) + "<span>" + it.label + "</span></div>";
+              }).join("") +
+            "</div>"
+          : '<div class="winner-empty-note">No basket items left in the winter basket — try again!</div>';
+
+        modalTitle.textContent = "Winner";
+        modalContent.innerHTML =
+          '<div class="winner-box">' +
+            '<div class="sparkler-burst-layer" id="sparklerLayer"></div>' +
+            '<div class="winner-emblem">' + avatar3DSvg(win.mascot, 82) + "</div>" +
+            '<div class="winner-tag">Winner</div>' +
+            '<div class="winner-name">' + win.name + "</div>" +
+            '<div class="winner-message-card">' +
+              "Congratulations! You have won " + win.coins + " Snowcoins.<br/>" +
+              "And look at this winter basket!<br/>" +
+              "Someone will have a really good time this winter!<br/>" +
+              "HAPPY HOLIDAYS!" +
+            "</div>" +
+            basketHtml +
+            '<div class="winner-actions">' +
+              '<button type="button" class="btn btn-gold" id="btnNewRound">Play Again</button>' +
+            "</div>" +
+          "</div>";
+
+        modalBackdrop.classList.add("open");
+        launchSparklers(document.getElementById("sparklerLayer"));
+
+        document.getElementById("btnNewRound").addEventListener("click", function () {
+          modalBackdrop.classList.remove("open");
+          returnToLobby();
+        });
+      }
+
+      function showRules() {
+        modalTitle.textContent = "How to play";
+        modalContent.innerHTML = `
+          <div class="howto-grid">
+            <div class="howto-tile">
+              <div class="howto-badge">Step 1 &bull; Turns</div>
+              <h4>Take Turns in Order</h4>
+              <p>Teams play one after another around the winter market to collect Snowcoins and 5 winter basket items.</p>
+            </div>
+            <div class="howto-tile">
+              <div class="howto-badge">Step 2 &bull; Safe vs Bold</div>
+              <h4>Choose Your Move</h4>
+              <p><strong>Safe (+1 coin):</strong> say the answer aloud.<br/><strong>Bold (+2 coins):</strong> answer + make 1 simple sentence of your own.</p>
+            </div>
+            <div class="howto-tile">
+              <div class="howto-badge">Step 3 &bull; Skip Penalty</div>
+              <h4>Skip Turn (-1 Item)</h4>
+              <p>If a team chooses <strong>Skip Turn</strong>, the turn passes to the next team and they lose <strong>1 basket item</strong>.</p>
+            </div>
+            <div class="howto-tile">
+              <div class="howto-badge">Step 4 &bull; Steal &amp; Win</div>
+              <h4>Steal +1 &amp; Finale</h4>
+              <p>On a wrong answer, another team can <strong>Steal +1 coin</strong>. Click <strong>Finish</strong> anytime to see the winner!</p>
+            </div>
+          </div>
+        `;
+        modalBackdrop.classList.add("open");
+      }
+
+      function returnToLobby() {
+        stopBackgroundMusic();
+        syncAudioControls();
+        finishedGame = false;
+        gameTopbar.style.display = "none";
+        gameScreen.classList.remove("active");
+        setupLobby.style.display = "block";
+        renderSetupLobby();
+      }
+
+      function toggleMusic() {
+        if (musicOn) {
+          stopBackgroundMusic();
+        } else {
+          startMagicMomentsMusic();
+        }
+        syncAudioControls();
+      }
+
+      function toggleSfx() {
+        sfxOn = !sfxOn;
+        syncAudioControls();
+      }
+
+      cornerVolBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const isOpen = volPopover.classList.toggle("open");
+        cornerVolBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!volPopover.contains(e.target) && e.target !== cornerVolBtn && !cornerVolBtn.contains(e.target)) {
+          volPopover.classList.remove("open");
+          cornerVolBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      musicVolSlider.addEventListener("input", function () {
+        musicVolume = (parseInt(musicVolSlider.value, 10) || 0) / 100;
+        syncAudioControls();
+      });
+
+      sfxVolSlider.addEventListener("input", function () {
+        sfxVolume = (parseInt(sfxVolSlider.value, 10) || 0) / 100;
+        syncAudioControls();
+      });
+
+      popMusicToggle.addEventListener("click", toggleMusic);
+      popSfxToggle.addEventListener("click", toggleSfx);
+      teamCountSelect.addEventListener("change", renderSetupLobby);
+      document.getElementById("letsGoBtn").addEventListener("click", startGameFromLobby);
+      document.getElementById("finishGameBtn").addEventListener("click", showWinner);
+      document.getElementById("resetGameBtn").addEventListener("click", returnToLobby);
+      safeStallBtn.addEventListener("click", function () { drawCard("safe"); });
+      boldStallBtn.addEventListener("click", function () { drawCard("bold"); });
+      skipTurnBtn.addEventListener("click", skipCurrentTeamTurn);
+      confirmNextBtn.addEventListener("click", nextTurn);
+      document.getElementById("howToPlayBtn").addEventListener("click", showRules);
+      document.getElementById("lobbyRulesBtn").addEventListener("click", showRules);
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        modalBackdrop.classList.remove("open");
+      });
+      modalBackdrop.addEventListener("click", function (e) {
+        if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+      });
+
+      syncAudioControls();
+      renderSetupLobby();
+    })();
+  </script>
+</body>
+</html>
